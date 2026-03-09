@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TAPE DAW</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     PROJECT BAR
+═══════════════════════════════════════ -->
+<div class="project-bar" id="projectBar">
+  <div class="proj-left">
+    <span class="proj-reel" id="projReel">◉</span>
+    <input class="proj-name" id="projNameInput" type="text"
+           value="Untitled Project" maxlength="64" spellcheck="false"
+           title="Click to rename project"/>
+    <span class="save-dot" id="saveDot" title="Autosave status">●</span>
+    <span class="save-label" id="saveLabel">saved</span>
+  </div>
+  <div class="proj-right">
+    <button class="proj-btn" id="btnSaveProject"  title="Save project now  [Ctrl+S]">💾 SAVE</button>
+    <button class="proj-btn" id="btnOpenProjects" title="Browse saved projects">📂 PROJECTS</button>
+    <button class="proj-btn proj-btn-new" id="btnNewProject" title="New blank project">＋ NEW</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     HEADER / TRANSPORT
+═══════════════════════════════════════ -->
+<header id="appHeader">
+  <div class="brand">
+    <span class="brand-reel" id="brandReel">◎</span>
+    <div class="brand-words">
+      <span class="brand-name">TAPE</span>
+      <span class="brand-sub">DAW</span>
+    </div>
+  </div>
+
+  <div class="transport">
+    <button class="tb tb-rec" id="btnRec" disabled title="Record  [R]">
+      <span class="tbi">●</span>REC
+    </button>
+    <button class="tb" id="btnStop" disabled title="Stop  [S]">
+      <span class="tbi">■</span>STOP
+    </button>
+    <button class="tb tb-play" id="btnPlay" disabled title="Play / Pause  [Space]">
+      <span class="tbi play-ico">▶</span><span class="play-lbl">PLAY</span>
+    </button>
+    <button class="tb tb-rw" id="btnRewind" title="Return to start  [Home]">
+      <span class="tbi">⏮</span>
+    </button>
+  </div>
+
+  <div class="master-clock">
+    <div class="clock-main" id="clockMain">0:00.000</div>
+    <div class="clock-rec"  id="clockRec">● 00:00.0</div>
+  </div>
+
+  <div class="toolbar" id="toolbar">
+    <button class="tool active-tool" id="btnToolSelect" title="Select / Move  [Q]">↖ SELECT</button>
+    <div class="tb-sep"></div>
+    <button class="tool" id="btnZoomIn"    title="Zoom in  [+]">⊕ Z+</button>
+    <button class="tool" id="btnZoomOut"   title="Zoom out  [−]">⊖ Z−</button>
+    <div class="tb-sep"></div>
+    <button class="tool" id="btnDuplicate" disabled title="Duplicate selected clip  [D]">⧉ DUP</button>
+    <button class="tool" id="btnDelete"    disabled title="Delete selected clip  [Del]">✕ DEL</button>
+    <div class="tb-sep"></div>
+    <button class="tool export-tool" id="btnExportWAV" disabled title="Export WAV mixdown">↓ WAV</button>
+    <button class="tool export-tool" id="btnExportMP3" disabled title="Export MP3 mixdown">↓ MP3</button>
+  </div>
+
+  <button class="theme-toggle" id="btnTheme" title="Toggle theme">◐</button>
+</header>
+
+<!-- ═══════════════════════════════════════
+     DAW BODY
+═══════════════════════════════════════ -->
+<div class="daw-body" id="dawBody">
+
+  <!-- LEFT: MIXER -->
+  <aside class="mixer-col" id="mixerCol">
+    <div class="mixer-top">
+      <span class="section-label">MIXER</span>
+      <button class="add-track-btn" id="btnAddTrack">+ TRACK</button>
+    </div>
+    <div class="channel-strips" id="channelStrips"></div>
+
+    <!-- 3-Band EQ -->
+    <div class="eq-panel" id="eqPanel">
+      <div class="eq-hdr-row">
+        <span class="section-label">EQ — 3 BAND</span>
+        <label class="toggle-pill" title="Enable / Disable EQ">
+          <input type="checkbox" id="eqEnabled" checked/>
+          <span class="pill-track"><span class="pill-thumb"></span></span>
+        </label>
+      </div>
+      <div class="eq-band">
+        <div class="eq-band-name">BASS</div>
+        <div class="eq-band-freq">80 Hz</div>
+        <input type="range" class="eq-slider" id="eqBass"   min="-18" max="18" step="0.5" value="0"/>
+        <div class="eq-band-val" id="eqBassVal">0 dB</div>
+      </div>
+      <div class="eq-band">
+        <div class="eq-band-name">MID</div>
+        <div class="eq-band-freq">1 kHz</div>
+        <input type="range" class="eq-slider" id="eqMid"    min="-18" max="18" step="0.5" value="0"/>
+        <div class="eq-band-val" id="eqMidVal">0 dB</div>
+      </div>
+      <div class="eq-band">
+        <div class="eq-band-name">TREBLE</div>
+        <div class="eq-band-freq">10 kHz</div>
+        <input type="range" class="eq-slider" id="eqTreble" min="-18" max="18" step="0.5" value="0"/>
+        <div class="eq-band-val" id="eqTrebleVal">0 dB</div>
+      </div>
+      <canvas class="eq-curve-canvas" id="eqCurveCanvas"></canvas>
+    </div>
+  </aside>
+
+  <!-- RIGHT: TIMELINE -->
+  <div class="timeline-col" id="timelineCol">
+    <div class="ruler-wrap" id="rulerWrap">
+      <canvas id="rulerCanvas"></canvas>
+      <div class="ruler-playhead" id="rulerPlayhead"></div>
+    </div>
+    <div class="lanes-scroll" id="lanesScroll">
+      <div class="lanes-inner" id="lanesInner">
+        <div class="playhead-line"  id="playheadLine"></div>
+        <div class="drop-indicator" id="dropIndicator"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════
+     RECORDINGS LIBRARY
+═══════════════════════════════════════ -->
+<section class="library-section" id="librarySection">
+  <div class="lib-header" id="libHeader">
+    <span class="lib-header-icon">▤</span>
+    <span class="lib-header-title">RECORDINGS LIBRARY</span>
+    <span class="lib-count" id="libCount">0</span>
+    <button class="lib-toggle" id="libToggle">▼</button>
+  </div>
+  <div class="lib-body" id="libBody">
+    <div class="lib-cols-row">
+      <span class="lc lc-num">#</span>
+      <span class="lc lc-name">NAME</span>
+      <span class="lc lc-date">DATE</span>
+      <span class="lc lc-dur">DUR</span>
+      <span class="lc lc-size">SIZE</span>
+      <span class="lc lc-act">ACTIONS</span>
+    </div>
+    <ul class="lib-list" id="libList">
+      <li class="lib-empty" id="libEmpty">
+        <span class="empty-icon">◎</span>
+        <p>No recordings yet — press REC to start</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Export overlay -->
+<div class="export-overlay hidden" id="exportOverlay">
+  <div class="export-box">
+    <div class="export-spinner">◎</div>
+    <p id="exportStatus">Rendering…</p>
+    <div class="export-bar-wrap">
+      <div class="export-bar" id="exportBar" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PROJECT MANAGER MODAL
+═══════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="projModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">📂 SAVED PROJECTS</span>
+      <button class="modal-close" id="projModalClose">✕</button>
+    </div>
+    <div class="modal-body" id="projModalBody">
+      <ul class="proj-list" id="projList">
+        <li class="proj-list-empty" id="projListEmpty">No saved projects yet</li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn modal-btn-danger" id="btnDeleteAllProjects">🗑 Delete All Projects</button>
+      <button class="modal-btn" id="projModalCancel">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Project Confirm Modal -->
+<div class="modal-overlay hidden" id="newProjModal">
+  <div class="modal-box modal-box-sm">
+    <div class="modal-header">
+      <span class="modal-title">＋ NEW PROJECT</span>
+      <button class="modal-close" id="newProjModalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-confirm-text">Start a new blank project? Unsaved changes will be lost.</p>
+      <div class="modal-field">
+        <label class="modal-field-label">Project name</label>
+        <input class="modal-field-input" id="newProjNameInput"
+               type="text" value="Untitled Project" maxlength="64" spellcheck="false"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn" id="newProjCancel">Cancel</button>
+      <button class="modal-btn modal-btn-primary" id="newProjConfirm">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
